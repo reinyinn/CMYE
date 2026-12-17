@@ -1,0 +1,86 @@
+@font-face {
+  	font-family: Inter;
+  	src: url("./Inter-Regular.ttf") format("truetype");  
+  	font-weight: normal;
+}
+
+@font-face {
+  	font-family: Inter;
+  	src: url("./Inter-Bold.ttf") format("truetype");  
+  	font-weight: bold;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+
+	margin: 0;
+
+	font-family: Inter;
+
+	background-color: #E5E5E5;
+
+	font-size: 75%;
+}
+
+main {
+	display: flex;
+
+	flex-flow: column nowrap;
+
+	width: 420px;
+
+	padding: 18px 32px;
+
+	background-color: #f8f8f8;
+}
+
+main[data-state="video"] #state-container,
+main[data-state="video"] #empty {
+	display: none;
+}
+
+main[data-state="no-annotations"] #state-container,
+main[data-state="no-annotations"] #annotations-found {
+	display: none;
+}
+
+main[data-state="no-video"] #empty,
+main[data-state="no-video"] #annotations-content,
+main[data-state="no-video"] #header,
+main[data-state="no-video"] #checking-annotations-text {
+	display: none;
+}
+
+main[data-state="checking-annotations"] #empty,
+main[data-state="checking-annotations"] #annotations-content,
+main[data-state="checking-annotations"] #header,
+main[data-state="checking-annotations"] #no-video-text {
+	display: none;
+}
+
+#no-video {
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#no-video-text {
+	font-size: 1.5rem;
+}
+
+#header {
+	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	padding-bottom: 10px;
+
+	text-align: center;
+}
+
+.credits {
+	font-size: 0.75rem;
+	text-align: center;
+}
+
