@@ -10,6 +10,13 @@
     ".yt-badge-shape-wiz__text, .badge-shape-wiz__text, yt-thumbnail-overlay-badge-view-model, " +
     "ytd-thumbnail-overlay-time-status-renderer";
   const hidden = "data-mixed-youtube-mix-card";
+  const news = "data-mixed-youtube-breaking-news";
+  const homeGrid = 'ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents';
+  const rowWrappers = "ytd-rich-grid-row, ytd-rich-grid-row > #contents";
+  const shelves = "ytd-rich-section-renderer, ytd-rich-shelf-renderer, grid-shelf-view-model, ytd-shelf-renderer";
+  const shelfHeadings = "#rich-shelf-header, #header, #shelf-title, yt-shelf-header-layout, " +
+    "h2, h3, #title, #title-text, [role='heading'], yt-formatted-string[title]";
+  const pendingNews = new Set();
   const pending = new Set();
   let scheduled = false;
 
@@ -49,9 +56,39 @@
     pending.add(tile);
   }
 
+  function queueShelf(shelf) {
+    const grid = shelf.closest(homeGrid);
+    if (!grid) return;
+
+    // Find the item participating in the flattened Home grid.
+    for (let item = shelf; item !== grid; item = item.parentElement) {
+      const parent = item.parentElement;
+      if (parent === grid || parent.matches(rowWrappers)) {
+        pendingNews.add(item);
+        return;
+      }
+    }
+  }
+
+  function isBreakingNews(item) {
+    if (!item.closest(homeGrid)) return false;
+    if (!item.matches(shelves) && !item.querySelector(shelves)) return false;
+
+    return Array.from(item.querySelectorAll(shelfHeadings)).some(heading => {
+      const videoCard = heading.closest(cards);
+      if (videoCard && videoCard !== item && item.contains(videoCard)) return false;
+
+      return [heading.textContent, heading.getAttribute("title"), heading.getAttribute("aria-label")]
+        .some(label => /^breaking\s+news$/i.test(label?.trim() ?? ""));
+    });
+  }
+
   function scan(element) {
     if (element.matches(cards)) queueCard(element);
     for (const card of element.querySelectorAll(cards)) queueCard(card);
+    const shelfCandidates = `${shelves}, [${news}]`;
+    if (element.matches(shelfCandidates)) queueShelf(element);
+    for (const shelf of element.querySelectorAll(shelfCandidates)) queueShelf(shelf);
   }
 
   function flush() {
@@ -65,10 +102,14 @@
       card.toggleAttribute(hidden, Boolean(isRecommendation && isMixCard(card)));
     }
     pending.clear();
+    for (const item of pendingNews) {
+      if (item.isConnected) item.toggleAttribute(news, isBreakingNews(item));
+    }
+    pendingNews.clear();
   }
 
   function schedule() {
-    if (scheduled || pending.size === 0) return;
+    if (scheduled || (pending.size === 0 && pendingNews.size === 0)) return;
     scheduled = true;
     requestAnimationFrame(flush);
   }
@@ -78,10 +119,10 @@
       const target = record.target.nodeType === Node.ELEMENT_NODE
         ? record.target : record.target.parentElement;
       const card = target?.closest(cards);
-      if (card) {
-        queueCard(card);
-        continue;
-      }
+      if (card) queueCard(card);
+      const shelf = target?.closest(`${shelves}, [${news}]`);
+      if (shelf) queueShelf(shelf);
+      if (card) continue;
       for (const node of record.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) scan(node);
       }
