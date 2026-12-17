@@ -50,7 +50,7 @@
             "js": [
                 "js/dislikes.js",
                 "js/auto-continue.js",
-                "js/hide-sidebar-mix-badges.js"
+                "js/hide-mix-cards.js"
             ],
             "run_at": "document_idle"
         },
@@ -59,8 +59,7 @@
                 "https://www.youtube.com/*"
             ],
             "css": [
-                "css/hide-home-mixes.css",
-                "css/hide-sidebar-mixes.css"
+                "css/hide-mix-cards.css"
             ],
             "run_at": "document_start"
         }
