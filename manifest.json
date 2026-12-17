@@ -65,6 +65,14 @@
         }
     ],
     "background": {
-        "service_worker": "js/chromium-worker.js"
+        "service_worker": "js/chromium-worker.js",
+        "scripts": ["js/background.js", "js/no-mixes-background.js"]
+    },
+    "browser_specific_settings": {
+        "gecko": {
+        "id": "cmye@local.invalid",
+        "strict_min_version": "121.0"
+        }
     }
 }
+
