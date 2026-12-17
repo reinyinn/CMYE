@@ -3,11 +3,12 @@
   display: none !important;
 }
 
-/* Let visible Home cards flow across YouTube's original row boundaries. */
 ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents:has(
   > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
   > ytd-rich-grid-row > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
-  > ytd-rich-grid-row > #contents > ytd-rich-item-renderer[data-mixed-youtube-mix-card]
+  > ytd-rich-grid-row > #contents > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
+  ytd-rich-item-renderer :is(ytd-reel-item-renderer, ytm-shorts-lockup-view-model,
+    a:is([href^="/shorts/"], [href^="https://www.youtube.com/shorts/"]))
 ) {
   display: grid !important;
   grid-template-columns: repeat(var(--ytd-rich-grid-items-per-row, 3), minmax(0, 1fr));
@@ -30,5 +31,27 @@ ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents:has(
   & > ytd-rich-grid-row > :not(#contents, ytd-rich-item-renderer),
   & > ytd-rich-grid-row > #contents > :not(ytd-rich-item-renderer) {
     grid-column: 1 / -1;
+  }
+}
+
+ytd-browse[page-subtype="home"] {
+  & :is(ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-playable-shelf-renderer),
+  & ytd-rich-section-renderer:has(
+    ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-playable-shelf-renderer
+  ),
+  & :is(ytd-rich-section-renderer, ytd-rich-shelf-renderer, grid-shelf-view-model, ytd-shelf-renderer):has(
+    :is(#rich-shelf-header, #header, yt-shelf-header-layout, #title, #title-text)
+      :is([title="Shorts" i], [title="Playables" i], [title="YouTube Playables" i],
+          [title="Mini-games" i], [title="Breaking news" i]),
+    :is(#title, #title-text):is(
+      [title="Shorts" i], [title="Playables" i], [title="YouTube Playables" i],
+      [title="Mini-games" i], [title="Breaking news" i]
+    )
+  ),
+  & ytd-rich-item-renderer:has(
+    ytd-reel-item-renderer, ytm-shorts-lockup-view-model,
+    a:is([href^="/shorts/"], [href^="https://www.youtube.com/shorts/"])
+  ) {
+    display: none !important;
   }
 }
