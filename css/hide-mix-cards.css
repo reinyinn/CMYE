@@ -35,6 +35,7 @@ ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents:has(
 }
 
 ytd-browse[page-subtype="home"] {
+  & [data-mixed-youtube-breaking-news],
   & :is(ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-playable-shelf-renderer),
   & ytd-rich-section-renderer:has(
     ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, ytd-playable-shelf-renderer
