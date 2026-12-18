@@ -3,28 +3,26 @@
   display: none !important;
 }
 
-ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents:has(
-  > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
-  > ytd-rich-grid-row > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
-  > ytd-rich-grid-row > #contents > ytd-rich-item-renderer[data-mixed-youtube-mix-card],
-  ytd-rich-item-renderer :is(ytd-reel-item-renderer, ytm-shorts-lockup-view-model,
-    a:is([href^="/shorts/"], [href^="https://www.youtube.com/shorts/"]))
-) {
+/* Keep the Home grid packed when a card or shelf is filtered. */
+ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #contents:not([hidden]) {
   display: grid !important;
+  grid-auto-flow: row dense !important;
   grid-template-columns: repeat(var(--ytd-rich-grid-items-per-row, 3), minmax(0, 1fr));
   column-gap: var(--ytd-rich-grid-item-margin, 16px);
 
-  & > ytd-rich-grid-row,
-  & > ytd-rich-grid-row > #contents {
+  & > ytd-rich-grid-row:not([hidden]),
+  & > ytd-rich-grid-row > #contents:not([hidden]) {
     display: contents !important;
   }
 
-  & > ytd-rich-item-renderer,
-  & > ytd-rich-grid-row > ytd-rich-item-renderer,
-  & > ytd-rich-grid-row > #contents > ytd-rich-item-renderer {
+  & > :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer),
+  & > ytd-rich-grid-row > :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer),
+  & > ytd-rich-grid-row > #contents > :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer) {
     width: auto !important;
     min-width: 0;
     margin-inline: 0 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
   }
 
   & > :not(ytd-rich-item-renderer, ytd-rich-grid-row),
@@ -55,4 +53,38 @@ ytd-browse[page-subtype="home"] {
   ) {
     display: none !important;
   }
+}
+
+/* Apply the video-only filter to the Home grid and its legacy row wrappers. */
+ytd-browse[page-subtype="home"] :is(
+  ytd-rich-grid-renderer > #contents,
+  ytd-rich-grid-renderer > #contents > ytd-rich-grid-row,
+  ytd-rich-grid-renderer > #contents > ytd-rich-grid-row > #contents
+) {
+  & > :not(ytd-rich-grid-row, #contents, ytd-rich-item-renderer, yt-lockup-view-model,
+            ytd-video-renderer, ytd-continuation-item-renderer, ytd-ghost-grid-renderer, .ghost-grid),
+  & > :is(ytd-rich-item-renderer, yt-lockup-view-model):not(:has(
+    ytd-rich-grid-media, ytd-video-renderer,
+    a:is([href^="/watch?"], [href^="https://www.youtube.com/watch?"],
+         [href^="/live/"], [href^="https://www.youtube.com/live/"])
+  )),
+  & > ytd-rich-item-renderer[is-post],
+  & > :is(ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer):has(
+    ytd-post-renderer, ytd-backstage-post-renderer, .ytmBackstagePostRendererHost,
+    ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ytd-promoted-sparkles-web-renderer,
+    ytd-playlist-renderer, yt-collection-thumbnail-view-model,
+    .yt-lockup-view-model--collection-stack-2, .yt-lockup-view-model-wiz--collection-stack-2
+  ),
+  & > yt-lockup-view-model:is(.yt-lockup-view-model--collection-stack-2,
+                            .yt-lockup-view-model-wiz--collection-stack-2) {
+    display: none !important;
+  }
+}
+
+/* Drop spare loading boxes after Home has started rendering videos. */
+ytd-browse[page-subtype="home"] ytd-rich-grid-renderer:has(
+  a:is([href^="/watch?"], [href^="https://www.youtube.com/watch?"],
+       [href^="/live/"], [href^="https://www.youtube.com/live/"])
+) :is(ytd-ghost-grid-renderer, .ghost-grid):not(:has(ytd-continuation-item-renderer)) {
+  display: none !important;
 }
